@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entry No. 2 — Tailscale in Termux: The Packaged-Build Install — MathSphere Nexus</title>
+<link rel="icon" href="seal.webp">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MathSphere Nexus">
+<meta property="og:title" content="Entry No. 2 — Tailscale in Termux: The Packaged-Build Install">
+<meta property="og:description" content="A reproducible manual for running a real Tailscale inside Termux, the Android terminal: the packaged build that works, the fingerprint check, the one repair command, and the three-line activation. Method and build by GM; tested end to end on a real phone, 2026-11-27.">
+<meta property="og:url" content="https://rewardsbycode-eng.github.io/mathspherenexus/entry-02-tailscale-termux.html">
+<meta property="og:image" content="https://rewardsbycode-eng.github.io/mathspherenexus/seal.webp">
+<meta name="twitter:card" content="summary">
+<meta name="description" content="A reproducible manual for running a real Tailscale inside Termux, the Android terminal: the packaged build that works, the fingerprint check, the one repair command, and the three-line activation. Method and build by GM; tested end to end on a real phone, 2026-11-27.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <img src="seal.webp" alt="MathSphere Nexus official corporate seal">
+    <span class="name">MathSphere Nexus</span>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="projects.html">Projects</a>
+      <a href="demo.html">Demo Records</a>
+      <a href="prototypes.html">Prototypes</a>
+      <a href="diary.html">Diary</a>
+      <a href="blog.html">Blog</a>
+      <a href="mn-dev-guide.html">MN-Dev Guide</a>
+      <a href="lawbook.html">Lawbook</a>
+      <a href="sitemap.html">Sitemap</a>
+    </nav>
+  </header>
+  <p class="meta" style="text-align:center;">MN-Dev Guide — the Universal Workshop</p>
+  <h1>Entry No. 2 — Tailscale in Termux: The Packaged-Build Install</h1>
+  <p class="tagline">Knowledge from the workshop, for every developer.</p>
+
+  <p><strong>By GM</strong> — the packaged build and the method are his. Write-up and end-to-end test: 2026-11-27, on a real phone, from a cold start.</p>
+
+  <p>This manual puts a working Tailscale <strong>inside Termux</strong> (the Android terminal), as its own node on your tailnet — separate from the Tailscale Android app. No root. No TUN. Userspace networking, the way Termux requires.</p>
+
+  <h2>The one warning that saves you a day</h2>
+
+  <p>Do <strong>not</strong> use Tailscale&rsquo;s official static binaries (the <code>.tar.gz</code> from pkgs.tailscale.com) inside Termux. They start, they sit at &ldquo;NeedsLogin,&rdquo; and they <strong>crash the moment they contact the control server</strong> — daemon exit code 2, a Go register dump ending in <code>fault 0x0</code>. Proven twice, 2026-11-25 and 2026-11-27, same signature both times.</p>
+
+  <p>Also know: the package is <strong>not in termux-main</strong>. <code>pkg search tailscale</code> returns nothing. Searching for it there is a dead end, not a you-problem.</p>
+
+  <p>What works is the <strong>Termux-packaged build</strong>: the <code>tailscale-termux</code> .deb. Its client is literally named <strong><code>tailscale-cli</code></strong>, and that wrapper auto-starts the daemon for you. That difference is the whole ballgame.</p>
+
+  <h2>What you need</h2>
+
+  <ul>
+    <li>Termux installed from <strong>F-Droid or GitHub</strong> (the Play Store build is stale)</li>
+    <li>A Tailscale account</li>
+    <li>The <code>tailscale-termux</code> .deb <strong>for your CPU architecture</strong> (see Step 0), from the builder&rsquo;s release — or from your own backup, if you have one (a full Termux backup keeps a copy in <code>~/.cache/tailscale-termux/</code>)</li>
+    <li>Optional, for the proof steps: a second machine already on your tailnet</li>
+  </ul>
+
+  <h2>Step 0 — Know your room and your architecture</h2>
+
+  <p>Run everything in this manual <strong>inside Termux</strong>. Terminals look alike; check the room before you work in it:</p>
+
+<pre>test -d /data/data/com.termux/files &amp;&amp; echo "ROOM OK: Termux" || echo "WRONG ROOM — stop"
+uname -m</pre>
+
+  <p>Continue only on <code>ROOM OK: Termux</code>. Then note the architecture: <code>aarch64</code> (most phones) or <code>x86_64</code> (many Chromebooks and emulators). <strong>Your .deb must match it.</strong> An aarch64 .deb will not install on x86_64.</p>
+
+  <h2>Step 1 — Prove the .deb before you install it</h2>
+
+  <p>Never install a package you haven&rsquo;t fingerprinted. On the machine that holds the file, and again after it reaches the phone:</p>
+
+<pre>ls -l tailscale-termux_*.deb
+sha256sum tailscale-termux_*.deb</pre>
+
+  <p>The two hashes must match exactly. Record the size and hash — they are the package&rsquo;s identity, and Step 3&rsquo;s success means nothing without them.</p>
+
+  <h2>Step 2 — Get the .deb onto the phone</h2>
+
+  <p>Any road works — shared storage, a download, or <code>scp</code>. If you use <code>scp</code> from a computer, the phone&rsquo;s Tailscale <strong>app</strong> node can carry the transfer while Termux&rsquo;s own Tailscale is still being installed (Termux&rsquo;s <code>sshd</code> must be running: <code>pkg install openssh</code>, set a password with <code>passwd</code>, start it with <code>sshd</code>):</p>
+
+<pre>scp -P 8022 -o ConnectTimeout=10 tailscale-termux_&lt;version&gt;_&lt;arch&gt;.deb &lt;termux-user&gt;@&lt;phone-app-node-ip&gt;:~/</pre>
+
+  <p>Then re-run Step 1&rsquo;s hash check <strong>on the phone</strong>. Transfer first, verify second, install third — in that order.</p>
+
+  <h2>Step 3 — Install it</h2>
+
+  <p>Inside Termux:</p>
+
+<pre>dpkg -i ~/tailscale-termux_&lt;version&gt;_&lt;arch&gt;.deb</pre>
+
+  <p>Expect this, and don&rsquo;t panic: dpkg may unpack the files but leave the package <strong>unconfigured</strong>, because two dependencies are missing (<code>termux-services</code> and <code>wget</code>). The binaries are already in place — <code>command -v tailscale-cli</code> will find the client. Finish the job with apt&rsquo;s own repair:</p>
+
+<pre>apt --fix-broken install -y
+dpkg -s tailscale-termux | grep -E "Status|Version"</pre>
+
+  <p>Pass: <strong><code>Status: install ok installed</code></strong>. (The repair pulls in <code>runit</code> and <code>libuuid</code> alongside the two named deps. If it ever refuses, name the blockers directly — <code>pkg install -y runit libuuid</code> — then repeat <code>pkg install -y termux-services wget</code> and <code>dpkg --configure tailscale-termux</code>.)</p>
+
+  <h2>Step 4 — Activate (the whole script)</h2>
+
+<pre>tailscale-cli up
+tailscale-cli ip -4
+tailscale-cli status</pre>
+
+  <p><code>tailscale-cli up</code> notices the daemon isn&rsquo;t running and <strong>starts it for you</strong> — that line (&ldquo;tailscaled is not running. Auto-starting daemon...&rdquo;) is the wrapper doing its job. It prints a login link; open it, sign in with your Tailscale account, and wait for <strong>Success.</strong></p>
+
+  <p>A fresh install mints a <strong>fresh node</strong> — a new 100.x address, usually keeping the name <code>tailscale-termux</code>. Verify: <code>ip -4</code> answers your new address, and <code>status</code> shows your whole fleet.</p>
+
+  <h2>Step 5 — Prove it from the other side</h2>
+
+  <p>From a second machine on your tailnet:</p>
+
+<pre>tailscale ping --timeout 5s -c 2 &lt;new-termux-ip&gt;
+ssh -p 8022 &lt;termux-user&gt;@&lt;new-termux-ip&gt;</pre>
+
+  <p>Pass: <strong>pong</strong> (a direct pong names the phone&rsquo;s LAN address — best case), the SSH fingerprint matches the one your Termux has shown before, and you land at <strong>Welcome to Termux!</strong> A first connection to the new address will say &ldquo;Host key verification failed&rdquo; in non-interactive checks — that means the server answered and handshook; the address is simply new to that machine&rsquo;s known-hosts. Verify the fingerprint, then say yes once.</p>
+
+  <h2>Day to day</h2>
+
+  <ul>
+    <li>After a reboot the daemon is stopped. One command brings it back: <code>tailscale-cli up</code> (it auto-starts the daemon and reconnects).</li>
+    <li>For longer sessions: <code>termux-wake-lock</code> keeps Android from sleeping Termux out from under the daemon.</li>
+    <li>Daemon state lives at <code>~/.tailscale/tailscaled.state</code>. Whoever holds that file holds the node&rsquo;s identity — back it up, guard it.</li>
+  </ul>
+
+  <h2>Troubleshooting</h2>
+
+  <table>
+    <tr><th>Symptom</th><th>What it means</th><th>The move</th></tr>
+    <tr><td>Static binary dies at <code>up</code>, exit 2, <code>fault 0x0</code></td><td>Upstream build can&rsquo;t live in Termux</td><td>Use the <code>tailscale-termux</code> .deb (this manual)</td></tr>
+    <tr><td><code>pkg search tailscale</code> → no results</td><td>The package isn&rsquo;t in termux-main</td><td>Get the .deb per Step 1 — don&rsquo;t keep searching</td></tr>
+    <tr><td><code>pkg: command not found</code>, dpkg wants superuser</td><td>You&rsquo;re in the wrong terminal (a Linux machine, not Termux)</td><td>Step 0&rsquo;s guard. Re-enter Termux</td></tr>
+    <tr><td>dpkg: &ldquo;leaving unconfigured&rdquo;</td><td>Two deps missing; files already unpacked</td><td><code>apt --fix-broken install -y</code>, then re-check Status</td></tr>
+    <tr><td>Node shows offline in <code>tailscale status</code></td><td>That <em>node</em> isn&rsquo;t running — check which one: the Android app and Termux are <strong>separate nodes</strong></td><td>Start the one you mean; the app being on says nothing about Termux&rsquo;s</td></tr>
+    <tr><td>scp hangs, then &ldquo;Connection timed out&rdquo;</td><td>Timed out ≠ refused: the carrying node was offline</td><td>Bring the app node online, keep Termux awake, retry</td></tr>
+  </table>
+
+  <h2>Notes worth keeping</h2>
+
+  <ul>
+    <li><strong>One phone can hold two Tailscales</strong>: the Play Store app (a VPN node) and Termux&rsquo;s (a terminal node). Different names, different addresses, different jobs. Neither replaces the other.</li>
+    <li>An old node left in the admin console after a reinstall is a stale namesake. Deleting it there is housekeeping, at your own word — it harms nothing while it sits.</li>
+  </ul>
+
+  <h2>Appendix A — The worked example (2026-11-27)</h2>
+
+  <p><em>The install this manual was tested on, end to end. In this public copy the fleet&rsquo;s addresses and the Termux account name are masked; the figures that prove the install — size, fingerprint, version — stand unmasked.</em></p>
+
+  <ul>
+    <li>Source: <code>home/.cache/tailscale-termux/tailscale-termux_1.104.1_aarch64.deb</code> inside a full Termux backup taken 2026-11-23</li>
+    <li>Package: <code>tailscale-termux</code>, Version <strong>1.104.1</strong>, aarch64</li>
+    <li>Size <strong>10,501,008 bytes</strong> — sha256 <code>493329dba24884d4168fbbdfb3e07f9c93cf7521933b504f649aa5a63cab0d38</code> (verified byte-identical on the sending machine and on the phone)</li>
+    <li>Transfer: <code>scp</code> over the phone&rsquo;s app node (100.119.###.###) to Termux&rsquo;s <code>sshd</code> on port 8022, user <code>u0_a###</code></li>
+    <li>Activation: <code>tailscale-cli up</code> → Success; new node <strong>tailscale-termux = 100.111.###.###</strong></li>
+    <li>Proof: pong from the workstation direct via the phone&rsquo;s LAN address; full SSH login through the Termux node; SSH from Termux back to the workstation also proven the same morning</li>
+    <li>Cleanup: <code>apt --fix-broken install -y</code> → final read-back <code>Status: install ok installed</code></li>
+  </ul>
+
+  <h2>Appendix B — Chromebook / Waydroid note</h2>
+
+  <p>Running Termux inside Waydroid (e.g. on a Chromebook) follows this same manual, with one gate at Step 0: <strong>check <code>uname -m</code> inside that Termux first.</strong> Waydroid takes the host&rsquo;s architecture — on an x86_64 Chromebook you need the <strong>x86_64</strong> build of <code>tailscale-termux</code>; the aarch64 phone .deb will refuse, correctly. Everything else — userspace mode, the <code>tailscale-cli</code> wrapper, the fix-broken cleanup — is identical, because the room is still Termux.</p>
+
+  <p><em>Published under the educational side of MathSphere Nexus. By GM — build and method his; tested and written up 2026-11-27.</em></p>
+
+  <p>— End of Entry No. 2 —</p>
+
+  <hr class="rule light">
+  <p class="slogan">A command is what you type. The name is what the project is.</p>
+</div>
+<footer class="site">© 2026 MathSphere Nexus</footer>
+</body>
+</html>

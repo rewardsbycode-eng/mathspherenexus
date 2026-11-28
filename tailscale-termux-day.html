@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Terminal Got Its Tailscale Back — MathSphere Nexus</title>
+<link rel="icon" href="seal.webp">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MathSphere Nexus">
+<meta property="og:title" content="The Terminal Got Its Tailscale Back">
+<meta property="og:description" content="November 27, 2026: Tailscale restored inside Termux on the phone — not the app, the terminal's own — from the house's own backup of GM's packaged build, fingerprinted on both sides, and proven both ways the same morning. The founder's stamp: Proven. 100% working.">
+<meta property="og:url" content="https://rewardsbycode-eng.github.io/mathspherenexus/tailscale-termux-day.html">
+<meta property="og:image" content="https://rewardsbycode-eng.github.io/mathspherenexus/seal.webp">
+<meta name="twitter:card" content="summary">
+<meta name="description" content="November 27, 2026: Tailscale restored inside Termux on the phone — not the app, the terminal's own — from the house's own backup of GM's packaged build, fingerprinted on both sides, and proven both ways the same morning. The founder's stamp: Proven. 100% working.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <img src="seal.webp" alt="MathSphere Nexus official corporate seal">
+    <span class="name">MathSphere Nexus</span>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="projects.html">Projects</a>
+      <a href="demo.html">Demo Records</a>
+      <a href="prototypes.html">Prototypes</a>
+      <a href="diary.html">Diary</a>
+      <a href="blog.html">Blog</a>
+      <a href="mn-dev-guide.html">MN-Dev Guide</a>
+      <a href="lawbook.html">Lawbook</a>
+      <a href="sitemap.html">Sitemap</a>
+    </nav>
+  </header>
+  <h1>The terminal got its Tailscale back</h1>
+  <p class="tagline">MathSphere Nexus — the Diary</p>
+    <p class="meta">November 27, 2026 — by Alexander Sanchez</p>
+
+  <p>Today we brought Tailscale back inside Termux on the phone — not the app, the terminal&rsquo;s own — and we proved it end to end before lunch.</p>
+
+  <p>The morning started with a lesson we&rsquo;d already paid for once: the official static build of Tailscale cannot live in Termux. It starts, it waits politely for a login, and it dies the instant it reaches for the control server. Exit 2, fault 0x0, same as November 25. Two runs, same signature. That road is closed, and now it&rsquo;s closed on evidence, twice.</p>
+
+  <p>What saved the day was our own housekeeping. The November 23 full backup of the old Termux was still sitting on the workstation, hash-verified three times over — and inside its cache sat the original installable package of GM&rsquo;s build: <code>tailscale-termux_1.104.1_aarch64.deb</code>, ten and a half megabytes, untouched. We extracted it, fingerprinted it, carried it to the phone over the app node, and checked the fingerprint again on the other side. Identical, character for character.</p>
+
+  <p>GM&rsquo;s script did the rest, the way it did in the beginning: <code>tailscale-cli up</code> woke its own daemon, took the login, and answered Success. A new node stands in the fleet — tailscale-termux, 100.111.###.### — and we proved it both ways: the workstation pinged it direct, walked through its SSH door, and Termux reached back into the workstation the same morning. One repair command (<code>apt --fix-broken install</code>) tidied the package record to <code>install ok installed</code>.</p>
+
+  <p>Alexander stamped it himself: <strong>the method of installing Tailscale on Termux — Proven. 100% working.</strong></p>
+
+  <p>Out of the day came three documents, all carrying GM&rsquo;s name, because the build and the method are his: a reproducible manual anyone can follow, a five-act demonstration script for the prototype, and a post drafted for DEV, for the people who don&rsquo;t know yet. The manual also carries the Chromebook note: same steps inside Waydroid&rsquo;s Termux, once the architecture check says which build the room needs.</p>
+
+  <p>House note, for whoever reads this diary later: when a tool breaks, check your own backups before you check the internet. The answer was in the house the whole time.</p>
+
+  <p>— recorded by MS, at Alexander&rsquo;s direction, 2026-11-27</p>
+
+  <hr class="rule light">
+  <p class="slogan">A command is what you type. The name is what the project is.</p>
+  <img class="seal-sign" src="seal.webp" alt="MathSphere Nexus official corporate seal">
+</div>
+<footer class="site">© 2026 MathSphere Nexus</footer>
+</body>
+</html>

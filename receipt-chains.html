@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Receipt Chains: Each Receipt Locks to the Last — MathSphere Nexus</title>
+<link rel="icon" href="seal.webp">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MathSphere Nexus">
+<meta property="og:title" content="Receipt Chains: Each Receipt Locks to the Last">
+<meta property="og:description" content="A receipt chain is a list of records where every record carries a fingerprint of the one before it — so if anyone changes an old record, every fingerprint after it stops matching, and the change shows. How it works, why this house builds that way, and the two times this week the chain did real work.">
+<meta property="og:url" content="https://rewardsbycode-eng.github.io/mathspherenexus/receipt-chains.html">
+<meta property="og:image" content="https://rewardsbycode-eng.github.io/mathspherenexus/seal.webp">
+<meta name="twitter:card" content="summary">
+<meta name="description" content="A receipt chain is a list of records where every record carries a fingerprint of the one before it — so if anyone changes an old record, every fingerprint after it stops matching, and the change shows. How it works, why this house builds that way, and the two times this week the chain did real work.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <img src="seal.webp" alt="MathSphere Nexus official corporate seal">
+    <span class="name">MathSphere Nexus</span>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="projects.html">Projects</a>
+      <a href="demo.html">Demo Records</a>
+      <a href="prototypes.html">Prototypes</a>
+      <a href="diary.html">Diary</a>
+      <a href="blog.html">Blog</a>
+      <a href="mn-dev-guide.html">MN-Dev Guide</a>
+      <a href="lawbook.html">Lawbook</a>
+      <a href="sitemap.html">Sitemap</a>
+    </nav>
+  </header>
+
+  <h1>Receipt Chains: Each Receipt Locks to the Last</h1>
+  <p class="meta">November 27, 2026 — by Alexander Sanchez</p>
+
+  <h2>The idea in one line</h2>
+
+  <p>A receipt chain is a list of records where every record carries a fingerprint of the one before it — so if anyone changes an old record, every fingerprint after it stops matching, and the change shows.</p>
+
+  <h2>Start with an ordinary receipt</h2>
+
+  <p>When a program does something that matters — grants a permission, refuses a tool call, writes a file — it can write a receipt: a short record of what happened, when, and what was decided.</p>
+
+  <p>One receipt on its own proves very little. Someone could edit it later and nobody would know.</p>
+
+  <h2>Now lock each receipt to the last one</h2>
+
+  <p>Before writing receipt number 2, the program takes a fingerprint (a hash — a short string of characters computed from data, where any change to the data changes the fingerprint) of receipt number 1, and writes that fingerprint inside receipt number 2.</p>
+
+  <p>Receipt 3 carries the fingerprint of receipt 2. Receipt 4 carries the fingerprint of receipt 3. And so on, the whole way down the chain.</p>
+
+  <p>That one habit changes what the list can prove:</p>
+
+  <ul>
+    <li><strong>Edit an old receipt,</strong> and its fingerprint changes — so the fingerprint stored in the next receipt no longer matches. The break is visible.</li>
+    <li><strong>Delete a receipt from the middle,</strong> and the chain jumps: the fingerprint after the gap points at a receipt that is no longer there.</li>
+    <li><strong>Add a receipt that was never written,</strong> and it has no place in the chain — nothing before it points to it, and it cannot point honestly at what came before.</li>
+  </ul>
+
+  <p>You do not have to trust the person keeping the list. You re-compute the fingerprints and check them yourself. The numbers either line up or they do not.</p>
+
+  <h2>Why we build this way</h2>
+
+  <p>In Wizard Central, every action that crosses the gate is receipted, and the receipts are hash-chained under a house rule: the record can be checked and cannot quietly change. That matters most on the days something goes wrong — a test fails, a permission is questioned, a result is disputed. The question is never &ldquo;who remembers it right?&rdquo; The chain is the record, and it can be re-verified at any time.</p>
+
+  <p>This week alone, the chain did real work twice:</p>
+
+  <ul>
+    <li>A permission-marker test was verified across <strong>14 receipts in a row</strong> — the mark appeared when a grant was given and did not return after the grant was revoked, and the chain is what made that checkable instead of a matter of memory.</li>
+    <li>A full test loop of the Pro toolkit — <strong>67 test files, all green</strong> — closed with the receipt count standing at <strong>135 before the run and 135 after it</strong>: the loop tested everything and added nothing it should not have.</li>
+  </ul>
+
+  <h2>The lesson to take with you</h2>
+
+  <p>When you write code that keeps records, ask one question: <em>could someone change this record later without anyone noticing?</em> If the answer is yes, chain it. Each new record, lock it to the last. It costs one fingerprint per record, and it turns a list you have to trust into a list you can check.</p>
+
+  <p>That is the whole trick — and it is the second time numbers have done the proving on this page. The first post in this series was about fingerprints themselves; this one is about what happens when you line them up in a row and let them guard each other.</p>
+
+  <p>— Alexander Velazquez Sanchez, MathSphere Nexus</p>
+
+  <hr class="rule light">
+  <p class="slogan">A command is what you type. The name is what the project is.</p>
+  <img class="seal-sign" src="seal.webp" alt="MathSphere Nexus official corporate seal">
+</div>
+<footer class="site">© 2026 MathSphere Nexus</footer>
+</body>
+</html>

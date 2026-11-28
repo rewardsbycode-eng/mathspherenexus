@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tailscale in Termux, Working Live — the Demonstration — MathSphere Nexus</title>
+<link rel="icon" href="seal.webp">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MathSphere Nexus">
+<meta property="og:title" content="Tailscale in Termux, Working Live — the Demonstration">
+<meta property="og:description" content="The five-act demonstration of GM's Tailscale-in-Termux method, run live on 2026-11-27: the road that doesn't work, the fingerprinted package, the install and its one repair command, the three-line activation, and the proof from the other machine. All names and addresses in the script are illustrative stand-ins; the steps and messages are exactly what a real run produces.">
+<meta property="og:url" content="https://rewardsbycode-eng.github.io/mathspherenexus/tailscale-termux-demo.html">
+<meta property="og:image" content="https://rewardsbycode-eng.github.io/mathspherenexus/seal.webp">
+<meta name="twitter:card" content="summary">
+<meta name="description" content="The five-act demonstration of GM's Tailscale-in-Termux method, run live on 2026-11-27: the road that doesn't work, the fingerprinted package, the install and its one repair command, the three-line activation, and the proof from the other machine. All names and addresses in the script are illustrative stand-ins; the steps and messages are exactly what a real run produces.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <img src="seal.webp" alt="MathSphere Nexus official corporate seal">
+    <span class="name">MathSphere Nexus</span>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="projects.html">Projects</a>
+      <a href="demo.html">Demo Records</a>
+      <a href="prototypes.html">Prototypes</a>
+      <a href="diary.html">Diary</a>
+      <a href="blog.html">Blog</a>
+      <a href="mn-dev-guide.html">MN-Dev Guide</a>
+      <a href="lawbook.html">Lawbook</a>
+      <a href="sitemap.html">Sitemap</a>
+    </nav>
+  </header>
+
+  <h1>Tailscale in Termux, Working Live</h1>
+  <p class="meta">November 27, 2026 — the phone and the workstation</p>
+
+  <p><strong>Method and build by GM.</strong> This is the demonstration script for the prototype, in the form it is presented. All names, addresses, and fingerprints in the script are <strong>illustrative</strong> — paraphrased stand-ins, so the demo is safe to show anywhere. The steps, the messages, and the order are exactly what a real run produces. The full install is written up as a manual: <a href="entry-02-tailscale-termux.html">MN-Dev Guide Entry No. 2</a>.</p>
+
+  <h2>The run</h2>
+  <table>
+    <tr><th>Date</th><td>November 27, 2026</td></tr>
+    <tr><th>Machines</th><td>The phone (Termux, Android) and the MSI workstation (Ubuntu)</td></tr>
+    <tr><th>Build</th><td><code>tailscale-termux</code> 1.104.1, aarch64 — GM&rsquo;s packaged build</td></tr>
+    <tr><th>Verdict</th><td><strong>Proven — 100% working</strong> (the founder&rsquo;s stamp, 2026-11-27)</td></tr>
+  </table>
+
+  <h2>Opening wording</h2>
+
+  <blockquote>
+    <p>&ldquo;Everybody says you can&rsquo;t run a real Tailscale inside the Android terminal. Watch this. This is Termux — no root, no tricks — joining a private network as its own machine, and another computer logging into it from across that network. The method is GM&rsquo;s. The proof is live.&rdquo;</p>
+  </blockquote>
+
+  <h2>Act 1 — The road that doesn&rsquo;t work (30 seconds)</h2>
+
+  <blockquote>
+    <p>&ldquo;First, the honest part. The official download starts fine… and dies the moment it tries to phone home. We tested it twice. Same crash. So we don&rsquo;t use it.&rdquo;</p>
+  </blockquote>
+
+<pre>$ tailscaled --tun=userspace-networking ...
+$ tailscale up
+[...daemon register dump...]
+fault 0x0
+Exit 2</pre>
+
+  <p><em>Upstream static build, inside Termux: starts, waits for login, crashes on contact. Two runs, same signature.</em></p>
+
+  <h2>Act 2 — The right package, proven before it installs</h2>
+
+  <blockquote>
+    <p>&ldquo;This is the build made for Termux. Before it touches the phone, we fingerprint it — and the fingerprint has to match on both machines, character for character. No match, no install.&rdquo;</p>
+  </blockquote>
+
+<pre>$ ls -l tailscale-termux_1.104.1_aarch64.deb
+-rw------- 1 u0_a### u0_a### 10501008 ... tailscale-termux_1.104.1_aarch64.deb
+$ sha256sum tailscale-termux_1.104.1_aarch64.deb
+493329db…a63cab0d38  tailscale-termux_1.104.1_aarch64.deb</pre>
+
+  <p><em>Size and hash verified on the sending machine, then again on the phone after transfer. Byte-identical.</em></p>
+
+  <h2>Act 3 — Install, including the part that looks like an error</h2>
+
+  <blockquote>
+    <p>&ldquo;Now watch closely, because this next message scares people — and it isn&rsquo;t a failure. The package unpacks, then reports two missing helpers and stops &lsquo;unconfigured.&rsquo; The fix is one command, and the machine suggests it itself.&rdquo;</p>
+  </blockquote>
+
+<pre>$ dpkg -i ~/tailscale-termux_1.104.1_aarch64.deb
+Unpacking tailscale-termux (1.104.1) ...
+dpkg: dependency problems prevent configuration of tailscale-termux:
+  tailscale-termux depends on termux-services; however:
+    Package termux-services is not installed.
+  tailscale-termux depends on wget; however:
+    Package wget is not installed.
+$ command -v tailscale-cli
+/data/data/com.termux/files/usr/bin/tailscale-cli
+$ apt --fix-broken install -y
+  [...fetches runit, libuuid, termux-services, wget...]
+Setting up tailscale-termux (1.104.1) ...
+$ dpkg -s tailscale-termux | grep -E "Status|Version"
+Status: install ok installed
+Version: 1.104.1</pre>
+
+  <p><em>Unconfigured is a middle state, not a verdict. One repair command finishes the install clean.</em></p>
+
+  <h2>Act 4 — Activation, GM&rsquo;s script</h2>
+
+  <blockquote>
+    <p>&ldquo;Three lines. That&rsquo;s the whole activation. The little wrapper notices the engine is asleep and wakes it up by itself — that&rsquo;s the detail that makes this build the right one.&rdquo;</p>
+  </blockquote>
+
+<pre>$ tailscale-cli up
+Notice: tailscaled is not running. Auto-starting daemon...
+To authenticate, visit:
+        https://login.tailscale.com/a/…
+Success.
+$ tailscale-cli ip -4
+100.111.###.###
+$ tailscale-cli status
+100.111.###.###  tailscale-termux   you@  android  -
+100.119.###.###  your-phone          you@  android  -
+100.119.###.###  your-workstation    you@  linux    -</pre>
+
+  <p><em>A new node is born, with its own address, next to — not instead of — the phone&rsquo;s app node.</em></p>
+
+  <h2>Act 5 — The proof, from the other machine</h2>
+
+  <blockquote>
+    <p>&ldquo;A claim isn&rsquo;t a proof, so here&rsquo;s the other computer. It pings the terminal&rsquo;s own node — direct answer, home network speed. Then it knocks on the terminal&rsquo;s door, checks the key fingerprint, and walks in. Welcome to Termux — served by a phone.&rdquo;</p>
+  </blockquote>
+
+<pre>workstation$ tailscale ping -c 2 100.111.###.###
+pong from tailscale-termux (100.111.###.###) via 192.168.1.###:##### in 136ms
+workstation$ ssh -p 8022 u0_a###@100.111.###.###
+The authenticity of host '[100.111.###.###]:8022' can't be established.
+ED25519 key fingerprint is: SHA256:b/7djQPK…
+Are you sure you want to continue connecting (yes/no)? yes
+u0_a###@100.111.###.###'s password:
+Welcome to Termux!
+~ $</pre>
+
+  <p><em>Both directions proven: workstation into Termux, and Termux back into the workstation, the same morning.</em></p>
+
+  <h2>Closing wording</h2>
+
+  <blockquote>
+    <p>&ldquo;That&rsquo;s the whole demonstration. A packaged build, a fingerprint check, one repair command, three lines to activate, and a login from another machine to prove it. Method by GM. Proven — one hundred percent working.&rdquo;</p>
+  </blockquote>
+
+  <p><em>Demo companion to &ldquo;Tailscale in Termux — The Reproducible Manual&rdquo; (2026-11-27), for the educational side of MathSphere Nexus. By GM — build and method his.</em></p>
+
+  <hr class="rule light">
+  <p class="slogan">A command is what you type. The name is what the project is.</p>
+  <p>— Alexander</p>
+  <img class="seal-sign" src="seal.webp" alt="MathSphere Nexus official corporate seal">
+</div>
+<footer class="site">© 2026 MathSphere Nexus</footer>
+</body>
+</html>
