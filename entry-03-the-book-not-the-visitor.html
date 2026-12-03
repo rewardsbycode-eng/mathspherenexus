@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entry No. 3 — The Book, Not the Visitor — MN-Dev Guide — MathSphere Nexus</title>
+<link rel="icon" href="seal.webp">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MathSphere Nexus">
+<meta property="og:title" content="Entry No. 3 — The Book, Not the Visitor: Verifying What an AI Client Claims">
+<meta property="og:description" content="Lessons from December 3, 2026, when five AI clients crossed one protected door: a client's own summary is not evidence, the counting rule decides what a failed call costs, warm the model before you blame the door — and even the verifier gets verified.">
+<meta property="og:url" content="https://rewardsbycode-eng.github.io/mathspherenexus/entry-03-the-book-not-the-visitor.html">
+<meta property="og:image" content="https://rewardsbycode-eng.github.io/mathspherenexus/seal.webp">
+<meta name="twitter:card" content="summary">
+<meta name="description" content="Lessons from December 3, 2026, when five AI clients crossed one protected door: a client's own summary is not evidence — and even the verifier gets verified.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <img src="seal.webp" alt="MathSphere Nexus official corporate seal">
+    <span class="name">MathSphere Nexus</span>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="projects.html">Projects</a>
+      <a href="demo.html">Demo Records</a>
+      <a href="prototypes.html">Prototypes</a>
+      <a href="diary.html">Diary</a>
+      <a href="blog.html">Blog</a>
+      <a href="mn-dev-guide.html">MN-Dev Guide</a>
+      <a href="lawbook.html">Lawbook</a>
+      <a href="sitemap.html">Sitemap</a>
+    </nav>
+  </header>
+
+  <h1>Entry No. 3 — The Book, Not the Visitor</h1>
+  <p class="tagline">Knowledge from the workshop, for every developer.</p>
+
+  <p><strong>The teaching of December 3, 2026</strong> — the day five different AI clients (ollmcp, Claude Desktop, Goose, Claude Code, and the MCP Inspector) crossed one protected door on a real machine, under one grant, answered by one local model. The full demonstration is a <a href="five-clients-demo.html">Demo Record</a>. This entry is what the day taught, written so any developer working with AI clients can use it.</p>
+
+  <h2>Lesson 1 — A client's own summary is not evidence</h2>
+
+  <p>Twice in one day, a client's closing words contradicted the record. After a call that <strong>completed</strong>, one client's model announced that the user did not have permission. After a call that <strong>never crossed</strong> — the model had only printed JSON text that looked like a call — another announced: "The chat has been sent." Both statements were fluent, confident, and false.</p>
+
+  <p>The rule: when a client and a log disagree, <strong>the log governs</strong> — provided the log is built to govern: append-only, hash-chained, and written by the door the call had to cross, not by the caller. Verify from the record's side: list the calls, read their states, check the chain. Never grade a run by the runner's own report of it.</p>
+
+  <h2>Lesson 2 — Know your counting rule before the failure, not after</h2>
+
+  <p>One crossing that day failed: the model was still loading, the door's fixed wait ran out, and the call died on timeout. Did the failed call consume one of the grant's twenty calls? The answer was not a matter of opinion, because the rule had been written down before the run:</p>
+
+  <blockquote>
+    <p>A call uses one count when it passes the Grant Gate, <strong>before</strong> dispatch. A dispatch that then fails has used a count. A refusal by the gate itself, or by any earlier check, has not. A malformed call refused at the bridge never reaches the door: no record, no count.</p>
+  </blockquote>
+
+  <p>The failed call had passed the gate, so it counted — and the book showed it, consistently, in both grants on record. Write the counting rule when you design the gate. A failure is the worst possible moment to invent one.</p>
+
+  <h2>Lesson 3 — Warm the model before you blame the door</h2>
+
+  <p>The same failure teaches the operational half: a cold local model can take longer to load than a fixed timeout allows. The fix that day was a warm-up — load the model, confirm it is resident, then knock. The permanent fix was ruled the same day: a generous ceiling (300 seconds) that the owner can lower, because load times are measured facts, not constants. When a call times out, ask first whether the callee was awake.</p>
+
+  <h2>Lesson 4 — Weak tool callers need direct prompts</h2>
+
+  <p>The local model, choosing its own tools, sent a list as a string, invented an argument the tool does not take, and narrated a call it never made. What worked, in every client, was a direct, single-tool instruction: name the tool, name the grant, give the message, and forbid other tools. Argument validation refused every malformed attempt cleanly — which is the other half of the lesson: <strong>validate arguments at the boundary, and let refusals be cheap</strong>. A refused malformed call left no record and spent nothing.</p>
+
+  <h2>Lesson 5 — Even the verifier gets verified</h2>
+
+  <p>The day's subtlest defect was in the checking script itself. Asked to verify one particular client, it took the <em>latest completed call from any client</em> and then looked for that client's session before it — so, pointed at the wrong moment, it could tie another client's call to the wrong visitor and still say PASSED. The defect was found by reading the checker, demonstrated against a stand-in, and fixed in the next version by considering only calls recorded under that client's own name.</p>
+
+  <p>And the record states, in the same breath, the limit of the harm: both real checks had run when the call in question truly was the latest, so <strong>no real result was affected</strong>. That pairing is the whole discipline — the defect named precisely, and its blast radius measured, not assumed. A verifier is a program. Programs have defects. Verify the verifier, and write down what its defect could and could not have touched.</p>
+
+  <h2>The one line</h2>
+
+  <p>Build the book so it can govern, count by a rule written in advance, warm what sleeps, prompt plainly, validate at the boundary — and when anything in the chain reports success, ask the book, not the visitor.</p>
+
+  <hr class="rule light">
+  <p class="slogan">Generous software, with built-in privacy.</p>
+</div>
+<footer class="site">© 2026 MathSphere Nexus</footer>
+</body>
+</html>
